@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ColorIQ - تقرير النتائج</title>
+    <style>
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #f44336;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: float 20s linear infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Child Info */
+        .child-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: var(--light);
+        }
+        
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-label {
+            color: var(--dark);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: var(--primary);
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        /* Main Results */
+        .main-results {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-results {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .score-circle {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            margin: 0 auto;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .score {
+            font-size: 3.5em;
+            font-weight: bold;
+            line-height: 1;
+        }
+        
+        .score-label {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+        
+        .color-analysis {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        
+        .color-item {
+            margin-bottom: 20px;
+        }
+        
+        .color-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .color-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+        
+        .color-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+        }
+        
+        .color-percent {
+            color: var(--dark);
+            font-weight: bold;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 1.5s ease-in-out;
+        }
+        
+        .progress-red { background: linear-gradient(to right, #ff6b6b, #ff5252); }
+        .progress-green { background: linear-gradient(to right, #51cf66, #40c057); }
+        .progress-blue { background: linear-gradient(to right, #4dabf7, #339af0); }
+        .progress-yellow { background: linear-gradient(to right, #ffd43b, #fcc419); }
+        
+        /* Diagnosis */
+        .diagnosis {
+            padding: 30px;
+            background: linear-gradient(to right, #fff9e6, #fff3cd);
+            border-left: 8px solid var(--warning);
+            margin: 0 30px;
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .diagnosis::after {
+            content: '💡';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 3em;
+            opacity: 0.2;
+        }
+        
+        .diagnosis h3 {
+            color: var(--dark);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .diagnosis-text {
+            font-size: 1.1em;
+            line-height: 1.6;
+            color: var(--dark);
+        }
+        
+        /* Recommendations */
+        .recommendations {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .recommendation-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .recommendation-icon {
+            font-size: 2.5em;
+            min-width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .recommendation-text {
+            font-size: 1em;
+            line-height: 1.5;
+            color: var(--dark);
+        }
+        
+        /* Actions */
+        .actions {
+            padding: 30px;
+            background: var(--light);
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            min-width: 180px;
+            justify-content: center;
+        }
+        
+        .btn-print {
+            background: linear-gradient(to right, var(--success), #45a049);
+            color: white;
+        }
+        
+        .btn-share {
+            background: linear-gradient(to right, #2196F3, #1976D2);
+            color: white;
+        }
+        
+        .btn-reminder {
+            background: linear-gradient(to right, var(--warning), #f57c00);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        /* Footer */
+        .footer {
+            padding: 20px;
+            text-align: center;
+            color: var(--dark);
+            font-size: 0.9em;
+            border-top: 1px solid #eee;
+        }
+        
+        .qr-section {
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+        }
+        
+        .qr-container {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .qr-code {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+            background: #333;
+            border-radius: 10px;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container fade-in">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🎨 ColorIQ</div>
+            <div class="subtitle">تقرير اختبار الألوان التفصيلي</div>
+        </div>
+        
+        <!-- Child Information -->
+        <div class="child-info">
+            <div class="info-card">
+                <div class="info-label">👶 اسم الطفل</div>
+                <div class="info-value" id="childName">محمد</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">🎂 العمر</div>
+                <div class="info-value" id="childAge">4 سنوات</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">📅 تاريخ الاختبار</div>
+                <div class="info-value" id="testDate">15 مارس 2024</div>
+            </div>
+            <div class="info-card">
+                <div class="info-label">⏱️ مدة الاختبار</div>
+                <div class="info-value" id="testDuration">4 دقائق</div>
+            </div>
+        </div>
+        
+        <!-- Main Results -->
+        <div class="main-results">
+            <!-- Score Circle -->
+            <div class="score-section">
+                <div class="score-circle">
+                    <div class="score" id="finalScore">7/10</div>
+                    <div class="score-label">إجابات صحيحة</div>
+                </div>
+                <div style="text-align: center; margin-top: 20px; color: #666;">
+                    <i class="fas fa-star" style="color: #FFD700;"></i>
+                    <i class="fas fa-star" style="color: #FFD700;"></i>
+                    <i class="fas fa-star" style="color: #FFD700;"></i>
+                    <i class="fas fa-star" style="color: #FFD700;"></i>
+                    <i class="fas fa-star" style="color: #C0C0C0;"></i>
+                </div>
+            </div>
+            
+            <!-- Color Analysis -->
+            <div class="color-analysis">
+                <h3 style="margin-bottom: 25px; color: #333;">
+                    <i class="fas fa-chart-line"></i> تحليل أداء الألوان
+                </h3>
+                
+                <div class="color-item">
+                    <div class="color-header">
+                        <div class="color-name">
+                            <div class="color-dot" style="background: #ff6b6b;"></div>
+                            <span>اللون الأحمر</span>
+                        </div>
+                        <div class="color-percent" id="redPercent">90%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress progress-red" id="redProgress"></div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-header">
+                        <div class="color-name">
+                            <div class="color-dot" style="background: #51cf66;"></div>
+                            <span>اللون الأخضر</span>
+                        </div>
+                        <div class="color-percent" id="greenPercent">70%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress progress-green" id="greenProgress"></div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-header">
+                        <div class="color-name">
+                            <div class="color-dot" style="background: #4dabf7;"></div>
+                            <span>اللون الأزرق</span>
+                        </div>
+                        <div class="color-percent" id="bluePercent">95%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress progress-blue" id="blueProgress"></div>
+                    </div>
+                </div>
+                
+                <div class="color-item">
+                    <div class="color-header">
+                        <div class="color-name">
+                            <div class="color-dot" style="background: #ffd43b;"></div>
+                            <span>اللون الأصفر</span>
+                        </div>
+                        <div class="color-percent" id="yellowPercent">85%</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress progress-yellow" id="yellowProgress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Diagnosis -->
+        <div class="diagnosis">
+            <h3><i class="fas fa-stethoscope"></i> التشخيص الأولي</h3>
+            <div class="diagnosis-text" id="diagnosisText">
+                بناءً على نتائج الاختبار، توجد مؤشرات أولية لصعوبة في تمييز الألوان، 
+                خاصة بين الأحمر والأخضر. هذا النمط يشير إلى احتمال وجود عمى ألوان 
+                من النوع الأحمر-الأخضر، وهو الأكثر شيوعاً بين الأطفال.
+            </div>
+        </div>
+        
+        <!-- Recommendations -->
+        <div class="recommendations">
+            <div class="recommendation-card">
+                <div class="recommendation-icon">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <div class="recommendation-text">
+                    <strong>زيارة أخصائي:</strong> ننصح بمراجعة طبيب عيون متخصص 
+                    في تشخيص عمى الألوان للتأكد من النتائج.
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-icon">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="recommendation-text">
+                    <strong>تعليم مناسب:</strong> استخدام ألوان واضحة ومتناقضة 
+                    في المواد التعليمية للطفل.
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="recommendation-text">
+                    <strong>توعية المحيط:</strong> إبلاغ المعلمين والأقارب 
+                    بحالة الطفل للتعامل المناسب.
+                </div>
+            </div>
+            
+            <div class="recommendation-card">
+                <div class="recommendation-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="recommendation-text">
+                    <strong>متابعة دورية:</strong> إعادة الاختبار كل 6 أشهر 
+                    لمتابعة التطور.
+                </div>
+            </div>
+        </div>
+        
+        <!-- QR Code Section -->
+        <div class="qr-section">
+            <h3 style="margin-bottom: 20px; color: #333;">
+                <i class="fas fa-qrcode"></i> حفظ النتائج
+            </h3>
+            <div class="qr-container">
+                <div class="qr-code"></div>
+                <p style="margin-top: 15px; color: #666;">صور هذا الكود لحفظ التقرير</p>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button class="btn btn-print" onclick="printReport()">
+                <i class="fas fa-print"></i> طباعة التقرير
+            </button>
+            
+            <button class="btn btn-share" onclick="shareReport()">
+                <i class="fas fa-share-alt"></i> مشاركة النتائج
+            </button>
+            
+            <button class="btn btn-reminder" onclick="setReminder()">
+                <i class="fas fa-bell"></i> تذكير للمتابعة
+            </button>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2024 ColorIQ - نظام الكشف المبكر عن عمى الألوان</p>
+            <p style="margin-top: 5px; font-size: 0.8em; color: #888;">
+                هذا تقرير أولي، لا يغني عن استشارة الطبيب المتخصص
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // بيانات الاختبار
+        const testData = {
+            childName: "محمد أحمد",
+            childAge: "4 سنوات",
+            testDate: "السبت 15 مارس 2024",
+            testDuration: "4 دقائق و 20 ثانية",
+            score: "7/10",
+            colorPerformance: {
+                red: 90,
+                green: 70,
+                blue: 95,
+                yellow: 85
+            },
+            diagnosis: "بناءً على نتائج الاختبار، توجد مؤشرات أولية لصعوبة في تمييز الألوان، خاصة بين الأحمر والأخضر. هذا النمط يشير إلى احتمال وجود عمى ألوان من النوع الأحمر-الأخضر، وهو الأكثر شيوعاً بين الأطفال.",
+            recommendations: [
+                "مراجعة أخصائي عيون للتشخيص الدقيق",
+                "استخدام ألوان واضحة في التعليم",
+                "توعية المعلمين بحالة الطفل",
+                "إعادة الاختبار بعد 6 أشهر"
+            ]
+        };
+        
+        // تحديث الصفحة بالبيانات
+        function updatePage() {
+            // معلومات الطفل
+            document.getElementById('childName').textContent = testData.childName;
+            document.getElementById('childAge').textContent = testData.childAge;
+            document.getElementById('testDate').textContent = testData.testDate;
+            document.getElementById('testDuration').textContent = testData.testDuration;
+            
+            // النتيجة
+            document.getElementById('finalScore').textContent = testData.score;
+            
+            // نسب الألوان
+            const colors = ['red', 'green', 'blue', 'yellow'];
+            colors.forEach(color => {
+                const percent = testData.colorPerformance[color];
+                const progressBar = document.getElementById(color + 'Progress');
+                const percentText = document.getElementById(color + 'Percent');
+                
+                progressBar.style.width = '0%';
+                percentText.textContent = percent + '%';
+                
+                // تأثير تحميل تدريجي
+                setTimeout(() => {
+                    progressBar.style.width = percent + '%';
+                }, 300);
+            });
+            
+            // التشخيص
+            document.getElementById('diagnosisText').textContent = testData.diagnosis;
+        }
+        
+        // دالة طباعة التقرير
+        function printReport() {
+            const originalContent = document.body.innerHTML;
+            const printContent = document.querySelector('.container').innerHTML;
+            
+            document.body.innerHTML = `
+                <div style="padding: 20px; max-width: 800px; margin: 0 auto;">
+                    ${printContent}
+                    <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd;">
+                        <p style="color: #666; font-size: 12px;">
+                            تم الإنشاء بواسطة ColorIQ - ${new Date().toLocaleDateString('ar-SA')}
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            window.print();
+            document.body.innerHTML = originalContent;
+            updatePage();
+        }
+        
+        // دالة المشاركة
+        function shareReport() {
+            const shareData = {
+                title: `تقرير اختبار الألوان - ${testData.childName}`,
+                text: `نتيجة اختبار الألوان: ${testData.score}\nالتشخيص: ${testData.diagnosis.substring(0, 100)}...`,
+                url: window.location.href
+            };
+            
+            if (navigator.share && navigator.canShare(shareData)) {
+                navigator.share(shareData)
+                    .then(() => showNotification('تم مشاركة التقرير بنجاح', 'success'))
+                    .catch(err => showNotification('فشل المشاركة', 'error'));
+            } else {
+                // بديل للمتصفحات القديمة
+                const textToCopy = `تقرير اختبار الألوان\nالطفل: ${testData.childName}\nالنتيجة: ${testData.score}\nالتشخيص: ${testData.diagnosis}\n\nننصح بمراجعة أخصائي عيون.`;
+                
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => showNotification('تم نسخ التقرير للحافظة', 'success'))
+                    .catch(err => showNotification('فشل النسخ', 'error'));
+            }
+        }
+        
+        // دالة ضبط التذكير
+        function setReminder() {
+            const nextDate = new Date();
+            nextDate.setMonth(nextDate.getMonth() + 6);
+            
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            
+            const formattedDate = nextDate.toLocaleDateString('ar-SA', options);
+            
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification('تذكير للمتابعة', {
+                    body: `موعد المتابعة المقترح: ${formattedDate}`,
+                    icon: '/icon.png'
+                });
+            }
+            
+            showNotification(`تم ضبط تذكير للمتابعة بتاريخ: ${formattedDate}`, 'success');
+        }
+        
+        // دالة عرض الإشعارات
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                background: ${type === 'success' ? '#4CAF50' : '#f44336'};
+                color: white;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // استخراج البيانات من رابط QR Code إذا وجدت
+        function extractFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            
+            if (dataParam) {
+                try {
+                    const decodedData = JSON.parse(atob(dataParam));
+                    Object.assign(testData, decodedData);
+                } catch (e) {
+                    console.log('بيانات غير صالحة في الرابط');
+                }
+            }
+        }
+        
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            extractFromURL();
+            updatePage();
+            
+            // إضافة أنماط للرسوم المتحركة
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // تحريك أشرطة التقدم
+            setTimeout(() => {
+                const progressBars = document.querySelectorAll('.progress');
+                progressBars.forEach(bar => {
+                    const currentWidth = bar.style.width;
+                    bar.style.width = '0';
+                    setTimeout(() => {
+                        bar.style.width = currentWidth;
+                    }, 100);
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>
